@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محول العملات</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .ad-banner-top {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .content-wrapper {
+            display: grid;
+            grid-template-columns: 250px 1fr 250px;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .ad-sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            min-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            text-align: center;
+            position: sticky;
+            top: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: border-color 0.3s;
+            text-align: right;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .currency-row {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .currency-select {
+            flex: 1;
+        }
+
+        .swap-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 20px;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: background 0.3s;
+            margin-bottom: 0;
+        }
+
+        .swap-button:hover {
+            background: #5568d3;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 30px;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .result-amount {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .result-text {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .error-message {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .rate-info {
+            text-align: center;
+            color: #666;
+            margin-top: 15px;
+            font-size: 0.95em;
+        }
+
+        .chart-container {
+            margin-top: 40px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .chart-title {
+            color: #333;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .chart-canvas {
+            position: relative;
+            height: 400px;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+
+        .ad-banner-bottom {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        @media (max-width: 1024px) {
+            .content-wrapper {
+                grid-template-columns: 1fr;
+            }
+
+            .ad-sidebar {
+                display: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .result-amount {
+                font-size: 2em;
+            }
+
+            .chart-canvas {
+                height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- إعلان علوي -->
+        <div class="ad-banner-top">
+            📢 مساحة إعلانية (728×90)
+        </div>
+
+        <div class="content-wrapper">
+            <!-- إعلان جانبي يمين -->
+            <div class="ad-sidebar">
+                📢<br>مساحة<br>إعلانية<br>(160×600)
+            </div>
+
+            <!-- المحتوى الرئيسي -->
+            <div>
+                <div class="container">
+                    <h1>💱 محول العملات</h1>
+                    
+                    <div class="input-group">
+                        <label for="amount">المبلغ:</label>
+                        <input type="number" id="amount" placeholder="أدخل المبلغ" min="0" step="0.01">
+                    </div>
+
+                    <div class="currency-row">
+                        <div class="currency-select input-group">
+                            <label for="fromCurrency">من:</label>
+                            <select id="fromCurrency">
+                                <option value="USD">الدولار الأمريكي (USD)</option>
+                                <option value="EUR">اليورو (EUR)</option>
+                                <option value="GBP">الجنيه الإسترليني (GBP)</option>
+                                <option value="EGP" selected>الجنيه المصري (EGP)</option>
+                                <option value="SAR">الريال السعودي (SAR)</option>
+                                <option value="AED">الدرهم الإماراتي (AED)</option>
+                                <option value="KWD">الدينار الكويتي (KWD)</option>
+                                <option value="QAR">الريال القطري (QAR)</option>
+                                <option value="BHD">الدينار البحريني (BHD)</option>
+                                <option value="OMR">الريال العماني (OMR)</option>
+                                <option value="JOD">الدينار الأردني (JOD)</option>
+                                <option value="LBP">الليرة اللبنانية (LBP)</option>
+                                <option value="JPY">الين الياباني (JPY)</option>
+                                <option value="CNY">اليوان الصيني (CNY)</option>
+                                <option value="INR">الروبية الهندية (INR)</option>
+                            </select>
+                        </div>
+
+                        <button class="swap-button" id="swapBtn" title="تبديل العملات">⇄</button>
+
+                        <div class="currency-select input-group">
+                            <label for="toCurrency">إلى:</label>
+                            <select id="toCurrency">
+                                <option value="USD" selected>الدولار الأمريكي (USD)</option>
+                                <option value="EUR">اليورو (EUR)</option>
+                                <option value="GBP">الجنيه الإسترليني (GBP)</option>
+                                <option value="EGP">الجنيه المصري (EGP)</option>
+                                <option value="SAR">الريال السعودي (SAR)</option>
+                                <option value="AED">الدرهم الإماراتي (AED)</option>
+                                <option value="KWD">الدينار الكويتي (KWD)</option>
+                                <option value="QAR">الريال القطري (QAR)</option>
+                                <option value="BHD">الدينار البحريني (BHD)</option>
+                                <option value="OMR">الريال العماني (OMR)</option>
+                                <option value="JOD">الدينار الأردني (JOD)</option>
+                                <option value="LBP">الليرة اللبنانية (LBP)</option>
+                                <option value="JPY">الين الياباني (JPY)</option>
+                                <option value="CNY">اليوان الصيني (CNY)</option>
+                                <option value="INR">الروبية الهندية (INR)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="error-message" id="errorMessage"></div>
+
+                    <div class="result-box" id="resultBox">
+                        <div class="result-amount" id="resultAmount">0.00</div>
+                        <div class="result-text" id="resultText">أدخل المبلغ للتحويل</div>
+                    </div>
+
+                    <div class="rate-info" id="rateInfo"></div>
+                </div>
+
+                <!-- الرسم البياني -->
+                <div class="chart-container">
+                    <div class="chart-title">📊 تطور سعر الصرف خلال 20 سنة</div>
+                    <div class="chart-canvas">
+                        <canvas id="chartCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- إعلان جانبي يسار -->
+            <div class="ad-sidebar">
+                📢<br>مساحة<br>إعلانية<br>(160×600)
+            </div>
+        </div>
+
+        <!-- إعلان سفلي -->
+        <div class="ad-banner-bottom">
+            📢 مساحة إعلانية (728×90)
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        const exchangeRates = {
+            USD: 1,
+            EUR: 0.92,
+            GBP: 0.79,
+            EGP: 49.50,
+            SAR: 3.75,
+            AED: 3.67,
+            KWD: 0.31,
+            QAR: 3.64,
+            BHD: 0.38,
+            OMR: 0.38,
+            JOD: 0.71,
+            LBP: 89500,
+            JPY: 149.50,
+            CNY: 7.24,
+            INR: 83.25
+        };
+
+        // بيانات تاريخية للعملات (آخر 20 سنة)
+        const historicalData = {
+            USD: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+            },
+            EUR: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [0.80, 0.76, 0.73, 0.68, 0.72, 0.75, 0.72, 0.78, 0.75, 0.75, 0.90, 0.90, 0.85, 0.85, 0.89, 0.88, 0.85, 0.95, 0.92, 0.93, 0.92]
+            },
+            GBP: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [0.55, 0.54, 0.50, 0.54, 0.64, 0.65, 0.62, 0.63, 0.64, 0.61, 0.65, 0.74, 0.78, 0.75, 0.78, 0.78, 0.73, 0.83, 0.81, 0.79, 0.79]
+            },
+            EGP: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [5.78, 5.73, 5.64, 5.43, 5.55, 5.62, 5.94, 6.06, 6.87, 7.08, 7.69, 8.88, 17.8, 17.9, 16.8, 15.7, 15.6, 18.2, 30.9, 47.5, 49.5]
+            },
+            SAR: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75, 3.75]
+            },
+            AED: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67, 3.67]
+            },
+            KWD: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [0.29, 0.29, 0.28, 0.27, 0.28, 0.28, 0.28, 0.28, 0.28, 0.29, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.30, 0.31, 0.31, 0.31]
+            },
+            JPY: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [110, 116, 117, 103, 93, 87, 79, 79, 97, 105, 120, 108, 112, 110, 109, 106, 110, 132, 141, 150, 149.5]
+            },
+            CNY: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [8.19, 7.97, 7.60, 6.95, 6.83, 6.77, 6.46, 6.31, 6.05, 6.14, 6.23, 6.64, 6.75, 6.61, 6.91, 6.90, 6.45, 6.73, 7.10, 7.24, 7.24]
+            },
+            INR: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [44.1, 45.3, 41.3, 43.5, 48.4, 45.7, 46.7, 53.4, 58.6, 61.0, 64.2, 67.1, 65.1, 68.4, 70.4, 74.1, 73.9, 78.6, 82.2, 83.4, 83.25]
+            },
+            QAR: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64, 3.64]
+            },
+            BHD: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38]
+            },
+            OMR: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38, 0.38]
+            },
+            JOD: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71, 0.71]
+            },
+            LBP: {
+                years: [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+                rates: [1507, 1507, 1507, 1507, 1507, 1507, 1507, 1507, 1507, 1507, 1507, 1507, 1507, 1507, 1507, 1650, 8000, 15000, 89500, 89500, 89500]
+            }
+        };
+
+        const amountInput = document.getElementById('amount');
+        const fromCurrency = document.getElementById('fromCurrency');
+        const toCurrency = document.getElementById('toCurrency');
+        const swapBtn = document.getElementById('swapBtn');
+        const resultAmount = document.getElementById('resultAmount');
+        const resultText = document.getElementById('resultText');
+        const errorMessage = document.getElementById('errorMessage');
+        const rateInfo = document.getElementById('rateInfo');
+
+        let chartInstance = null;
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            setTimeout(() => {
+                errorMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        function convertCurrency() {
+            const amount = parseFloat(amountInput.value);
+            const from = fromCurrency.value;
+            const to = toCurrency.value;
+
+            if (!amountInput.value || amountInput.value.trim() === '') {
+                resultAmount.textContent = '0.00';
+                resultText.textContent = 'أدخل المبلغ للتحويل';
+                rateInfo.textContent = '';
+                return;
+            }
+
+            if (isNaN(amount) || amount < 0) {
+                showError('⚠️ يرجى إدخال مبلغ صحيح');
+                resultAmount.textContent = '0.00';
+                resultText.textContent = 'مبلغ غير صحيح';
+                rateInfo.textContent = '';
+                return;
+            }
+
+            if (amount === 0) {
+                resultAmount.textContent = '0.00';
+                resultText.textContent = to;
+                rateInfo.textContent = '';
+                return;
+            }
+
+            const amountInUSD = amount / exchangeRates[from];
+            const convertedAmount = amountInUSD * exchangeRates[to];
+
+            resultAmount.textContent = convertedAmount.toLocaleString('ar-EG', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            resultText.textContent = to;
+
+            const rate = exchangeRates[to] / exchangeRates[from];
+            rateInfo.textContent = `سعر الصرف: 1 ${from} = ${rate.toLocaleString('ar-EG', {
+                minimumFractionDigits: 4,
+                maximumFractionDigits: 4
+            })} ${to}`;
+        }
+
+        function swapCurrencies() {
+            const temp = fromCurrency.value;
+            fromCurrency.value = toCurrency.value;
+            toCurrency.value = temp;
+            convertCurrency();
+            updateChart();
+        }
+
+        function updateChart() {
+            const from = fromCurrency.value;
+            const to = toCurrency.value;
+
+            const fromData = historicalData[from];
+            const toData = historicalData[to];
+
+            const exchangeRateHistory = fromData.rates.map((rate, index) => {
+                return toData.rates[index] / rate;
+            });
+
+            const ctx = document.getElementById('chartCanvas').getContext('2d');
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: fromData.years,
+                    datasets: [{
+                        label: `${from} إلى ${to}`,
+                        data: exchangeRateHistory,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 4,
+                        pointHoverRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `السعر: ${context.parsed.y.toFixed(4)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(2);
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'سعر الصرف'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'السنة'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        amountInput.addEventListener('input', convertCurrency);
+        fromCurrency.addEventListener('change', () => {
+            convertCurrency();
+            updateChart();
+        });
+        toCurrency.addEventListener('change', () => {
+            convertCurrency();
+            updateChart();
+        });
+        swapBtn.addEventListener('click', swapCurrencies);
+
+        amountInput.addEventListener('keypress', (e) => {
+            if (e.key === '-' || e.key === 'e' || e.key === 'E') {
+                e.preventDefault();
+                showError('⚠️ لا يمكن إدخال أرقام سالبة');
+            }
+        });
+
+        // رسم الرسم البياني عند تحميل الصفحة
+        updateChart();
+    </script>
+</body>
+</html>
